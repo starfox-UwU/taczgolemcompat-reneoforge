@@ -44,3 +44,7 @@ run-server-smoke*.log
 
 ### Local compile-only dependency jars ###
 libs/
+
+### Local mod downloads (copied into libs/ for compilation) ###
+/TACZ-*.zip
+/tacz-*.jar

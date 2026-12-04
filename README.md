@@ -15,6 +15,21 @@ Allows Modular Golems to wield guns from Timeless and Classics Zero.
   - `EntityUtilMixin` — entity path hit-scan skips golem-allied entities
   - `LivingEntityAmmoCheckMixin` — golems ignore ammo checks when hostile
 
+## Compatibility
+
+| TaCZ build | Status |
+|---|---|
+| Official NeoForge 1.21.1 `1.2.0-hotfix` (and newer) | Supported |
+| Unofficial NeoForge 1.21.1 port `1.1.8-hotfix` | Supported |
+
+TaCZ 1.2.0 replaced `System.currentTimeMillis()` with its own monotonic gun clock
+(`com.tacz.guns.util.time.GunTime`) for every timestamp stored on
+`ShooterDataHolder`. Writing a wall-clock timestamp into the holder — the draw
+timestamp this mod forces so golems do not have to play the draw animation — makes
+TaCZ believe the golem is still drawing its gun, so it never fires or reloads.
+`GunClock` resolves that clock at runtime and falls back to the wall clock on builds
+that do not have it, so both TaCZ lines keep working.
+
 ## Dependencies (required)
 
 | Mod | Version |
@@ -23,14 +38,14 @@ Allows Modular Golems to wield guns from Timeless and Classics Zero.
 | Minecraft | 1.21.1 |
 | L2Library | 3.0.0+ |
 | Modular Golems | 3.1.0+ |
-| TaCZ (Timeless and Classics Zero) | 1.1.8+ (NeoForge 1.21.1) |
+| TaCZ (Timeless and Classics Zero) | 1.2.0-hotfix (official) or 1.1.8-hotfix (unofficial port) |
 | mob_weapon_api | 3.0.0+ (bundled with Modular Golems via JarJar) |
 
 ## Building
 
 Local dependency jars used for compilation live in `./libs`:
 
-- `tacz-neoforge-1.21.1-1.1.8-hotfix-r6.jar` (built from the TaCZ NeoForge sources)
+- `tacz-neoforge-1.21.1-1.2.0-hotfix.jar` (official TaCZ NeoForge 1.21.1 build)
 - `modulargolems-3.1.40.jar` (built from ModularGolems-1.21 sources)
 - `l2library-3.0.4-slim.jar`, `l2core-3.0.8+8.jar`, `l2serial-3.1.1.jar`
 - `mob_weapon_api-3.0.20.jar`
@@ -40,4 +55,13 @@ Local dependency jars used for compilation live in `./libs`:
 gradlew build
 ```
 
-The output jar is `build/libs/taczgolemcompat-1.0.0.jar`.
+The output jar is `build/libs/taczgolemcompat-1.0.1.jar`.
+
+## Changelog
+
+### 1.0.1
+
+- Fixed golems never firing or reloading on the official TaCZ 1.21.1 release
+  (`1.2.0-hotfix`): gun timestamps are now taken from TaCZ's `GunTime` clock
+  instead of the wall clock, with an automatic fallback for TaCZ builds that
+  still use `System.currentTimeMillis()`.

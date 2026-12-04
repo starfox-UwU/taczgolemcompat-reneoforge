@@ -11,6 +11,7 @@ import com.tacz.guns.resource.pojo.data.gun.GunData;
 import dev.xkmc.mob_weapon_api.api.ai.IWeaponHolder;
 import dev.xkmc.mob_weapon_api.api.goals.IMeleeGoal;
 import dev.xkmc.mob_weapon_api.api.goals.IRangedWeaponGoal;
+import dev.xkmc.taczgolemcompat.util.GunClock;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -74,7 +75,10 @@ public class TaczSmartGoal<T extends Mob> extends Goal implements IRangedWeaponG
 		this.gunState = UNCHARGED;
 		var operator = IGunOperator.fromLivingEntity(mob);
 		operator.draw(mob::getMainHandItem);
-		operator.getDataHolder().drawTimestamp = System.currentTimeMillis() - 10000L;
+		// TaCZ stores this timestamp on its own gun clock, so the "already drawn" offset
+		// has to be expressed on that clock too: a wall clock value would leave the gun
+		// stuck in the drawing state forever on TaCZ 1.2.0+.
+		operator.getDataHolder().drawTimestamp = GunClock.nowMillis() - 10000L;
 	}
 
 	public void stop() {
@@ -315,7 +319,7 @@ public class TaczSmartGoal<T extends Mob> extends Goal implements IRangedWeaponG
 	}
 
 	public boolean canMeleeAttack(IGunOperator gunOperator, LivingEntity target) {
-		return System.currentTimeMillis() - gunOperator.getDataHolder().meleeTimestamp > 3000L && isValidTarget() && getAttackReachSqr(target) >= mob.distanceToSqr(target);
+		return GunClock.nowMillis() - gunOperator.getDataHolder().meleeTimestamp > 3000L && isValidTarget() && getAttackReachSqr(target) >= mob.distanceToSqr(target);
 	}
 
 	public double getAttackReachSqr(LivingEntity target) {
