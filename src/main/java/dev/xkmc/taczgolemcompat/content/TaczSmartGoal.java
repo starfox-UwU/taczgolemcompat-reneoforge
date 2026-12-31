@@ -72,13 +72,21 @@ public class TaczSmartGoal<T extends Mob> extends Goal implements IRangedWeaponG
 
 	public void start() {
 		super.start();
-		this.gunState = UNCHARGED;
 		var operator = IGunOperator.fromLivingEntity(mob);
-		operator.draw(mob::getMainHandItem);
-		// TaCZ stores this timestamp on its own gun clock, so the "already drawn" offset
-		// has to be expressed on that clock too: a wall clock value would leave the gun
-		// stuck in the drawing state forever on TaCZ 1.2.0+.
-		operator.getDataHolder().drawTimestamp = GunClock.nowMillis() - 10000L;
+		var data = operator.getDataHolder();
+		// draw() calls initialData(), which wipes any reload in progress, so resume instead of redrawing.
+		// ModularGolems reassesses and restarts weapon goals every 100 ticks; without this, a reload
+		// longer than that can never finish because its timestamp and state get reset before ammo is fed.
+		if (data.reloadTimestamp != -1L && data.reloadStateType.isReloading()) {
+			this.gunState = CHARGING;
+		} else {
+			operator.draw(mob::getMainHandItem);
+			// TaCZ stores this timestamp on its own gun clock, so the "already drawn" offset
+			// has to be expressed on that clock too: a wall clock value would leave the gun
+			// stuck in the drawing state forever on TaCZ 1.2.0+.
+			data.drawTimestamp = GunClock.nowMillis() - 10000L;
+			this.gunState = UNCHARGED;
+		}
 	}
 
 	public void stop() {

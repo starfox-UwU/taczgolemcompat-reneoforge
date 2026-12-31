@@ -55,9 +55,17 @@ Local dependency jars used for compilation live in `./libs`:
 gradlew build
 ```
 
-The output jar is `build/libs/taczgolemcompat-1.0.1.jar`.
+The output jar is `build/libs/taczgolemcompat-1.0.2.jar`.
 
 ## Changelog
+
+### 1.0.2
+
+- Ported the upstream fix for golems failing to replenish ammo on weapons with long
+  reload times: when ModularGolems reassesses weapon goals while a reload is in
+  progress, the goal now resumes in its reloading state instead of calling
+  `draw()`, which reset TaCZ's reload timestamp and state and discarded the reload
+  before ammo could be fed into the magazine.
 
 ### 1.0.1
 
